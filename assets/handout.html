@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>答对得更多，为什么反而排第二？ · 论文精读</title>
+<style>
+:root{--ink:#172f33;--soft:#496062;--paper:#fbfaf6;--rule:#d3dcd6;--a:#006c5e;--b:#98451e;--tint:#e7f2eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.85 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(100% - 40px,820px);margin:auto;padding:44px 0 60px}
+header{border-top:4px solid var(--ink);padding-top:12px}
+.kicker,nav,footer,figcaption,caption,.small{font-size:.87rem;color:var(--soft)}
+.kicker,nav{display:flex;gap:.5rem 1.5rem;flex-wrap:wrap}
+.kicker{justify-content:space-between;font-weight:650;letter-spacing:.08em}
+h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif;line-height:1.4;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,2.9rem);margin:.85em 0 .35em;letter-spacing:-.025em}
+h2{font-size:clamp(1.38rem,3vw,1.72rem);margin:0 0 .65em}
+h2 span{font:600 .9rem monospace;color:var(--a);margin-right:.8rem;vertical-align:middle}
+p{margin:.7em 0}
+.lead{font-size:1.13rem;margin-bottom:1.4rem}
+nav,section,footer{border-top:1px solid var(--rule)}
+nav{padding:12px 0}
+a{color:var(--a);text-underline-offset:4px}
+section{padding:32px 0;scroll-margin-top:12px}
+figure{margin:1.3rem 0}
+.plot{display:grid;grid-template-columns:2.4em minmax(0,4fr) minmax(4em,1fr);align-items:center;gap:.55rem .7rem;margin-bottom:10px}
+.group{font-size:.86rem;text-align:center;color:var(--soft)}
+.cells{display:grid;gap:clamp(2px,.9vw,8px);grid-template-columns:repeat(8,minmax(0,1fr))}
+.rare{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cells b{display:grid;place-items:center;height:2.2rem;border:1px solid currentColor;border-radius:4px;font:600 1rem/1 system-ui}
+.a{color:var(--a)}.b{color:var(--b)}
+.cells b.ok{background:var(--a);border-color:var(--a);color:white}
+.cells.b b.ok{background:var(--b);border-color:var(--b)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.96rem}
+caption{text-align:left;margin:0 0 .4em}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:10px;white-space:nowrap}
+th:first-child{text-align:left}
+thead{background:#edf0eb}
+.equation{display:flex;align-items:center;justify-content:space-between;gap:1rem;overflow-x:auto;background:#fff;border-left:3px solid var(--a);padding:16px 20px;margin:1rem 0}
+math{font-size:1.2em}
+.eqno{font:normal .86rem monospace;color:var(--soft)}
+aside,details{padding:14px 20px;background:var(--tint);margin-top:1.2rem}
+summary{color:var(--a);font-weight:650;cursor:pointer}
+footer{padding:20px 0}
+@media(max-width:520px){main{width:calc(100% - 30px);padding-top:24px}body{font-size:16px}nav{gap:.35rem 1rem}.plot{column-gap:.4rem}.equation{padding:14px 10px}th,td{padding:8px 6px}math{font-size:1.06em}}
+@media print{body{color:#111;background:white;font-size:11pt}main{width:100%;padding:0}nav{display:none}figure,table,.equation,details,aside{break-inside:avoid}h2{break-after:avoid}.cells b.ok,.cells.b b.ok{background:white;color:#111;border-color:#111}section{padding:16px 0}}
+</style>
+</head>
+<body>
+<main id="top">
+<header>
+<div class="kicker"><span>论文精读　/　评测指标</span><span>教学示例 · 数据为自拟</span></div>
+<h1>答对得更多，为什么反而排第二？</h1>
+<p class="lead">在同一批 10 个样本里，模型 A 答对了 8 个，模型 B 只答对了 7 个。如果把每一类看得同样重要，B 却会胜出。关键在于算平均值时，给每条视频多大的权重。</p>
+</header>
+<nav aria-label="目录">
+<a href="#samples">01　读样本</a><a href="#overall">02　按样本算</a><a href="#macro">03　按类别算</a><a href="#change">04　换个比例</a><a href="#index">公式索引</a>
+</nav>
+<section id="samples">
+<h2><span>01</span>先看两个模型分别答错了什么</h2>
+<p>假设要按镜头类型给视频分类。真实标签中，8 条是固定镜头，2 条是移动镜头。每个模型都要给每条视频选一个标签。图中同一列代表同一条视频。</p>
+<figure>
+<div class="plot" role="img" aria-label="模型 A 答对全部 8 条固定镜头，答错全部 2 条移动镜头。模型 B 答对 6 条固定镜头和 1 条移动镜头。">
+<span></span><span class="group">固定镜头</span><span class="group">移动镜头</span>
+<strong class="a">A</strong>
+<div class="cells a"><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b></div>
+<div class="cells rare a"><b>×</b><b>×</b></div>
+<strong class="b">B</strong>
+<div class="cells b"><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b><b class="ok">✓</b><b>×</b><b>×</b></div>
+<div class="cells rare b"><b class="ok">✓</b><b>×</b></div>
+</div>
+<figcaption>图 1　每格是一条视频。✓ 表示预测正确，× 表示预测错误。按真实类别分组，先读左边 8 格，再读右边 2 格。</figcaption>
+</figure>
+<div class="scroll" tabindex="0" role="region" aria-label="表 1 数据，可横向滚动">
+<table>
+<caption>表 1　同一批预测的两种汇总方式。两项指标都是越高越好。</caption>
+<thead><tr><th scope="col">模型</th><th scope="col">固定镜头</th><th scope="col">移动镜头</th><th scope="col">总体准确率</th><th scope="col">宏平均召回率</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="a">A</th><td>8 / 8</td><td>0 / 2</td><td><strong class="a">80%</strong></td><td>50%</td></tr>
+<tr><th scope="row" class="b">B</th><td>6 / 8</td><td>1 / 2</td><td>70%</td><td><strong class="b">62.5%</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>看 B 这一行。<strong>6 / 8</strong> 表示真实的 8 条固定镜头中，B 认出了 6 条。分母取自真实标签，不能换成模型预测为固定镜头的条数。</p>
+</section>
+<section id="overall">
+<h2><span>02</span>每条视频一票，A 领先 10 个百分点</h2>
+<p>总体准确率（accuracy）回答的是，从这批视频中等概率抽一条，模型答对的概率有多大？用 <i>n</i><sub>1</sub>、<i>n</i><sub>2</sub> 表示两类的样本数，用 <i>c</i><sub>1</sub>、<i>c</i><sub>2</sub> 表示某个模型在两类中各自答对的条数。下标 1 指固定镜头，2 指移动镜头。</p>
+<div class="equation" id="eq1">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="准确率等于两类答对的总数除以样本总数">
+<mrow><mi mathvariant="normal">Acc</mi><mo>=</mo><mfrac>
+<mrow><msub><mi>c</mi><mn>1</mn></msub><mo>+</mo><msub><mi>c</mi><mn>2</mn></msub></mrow>
+<mrow><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub></mrow>
+</mfrac></mrow></math><span class="eqno">(1)</span>
+</div>
+<p><strong class="a">A</strong>　(8 + 0) ÷ (8 + 2) = 8 ÷ 10 = <strong>80%</strong>。<br>
+<strong class="b">B</strong>　(6 + 1) ÷ (8 + 2) = 7 ÷ 10 = <strong>70%</strong>。</p>
+<p>固定镜头占了全部样本的八成。A 在固定镜头上多答对 2 条，在移动镜头上少答对 1 条，合起来多答对 1 条。</p>
+</section>
+<section id="macro">
+<h2><span>03</span>每个类别一票，B 领先 12.5 个百分点</h2>
+<p>每一类中，模型认出的条数占该类真实条数的比例叫召回率（recall）。宏平均召回率（macro recall）先在各类内部算召回率，再让每类占一半权重。这里两类都至少有一个样本。</p>
+<div class="equation" id="eq2">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="宏平均召回率等于两类各自召回率之和除以二">
+<mrow><msub><mi>R</mi><mtext>macro</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>(</mo>
+<mfrac><msub><mi>c</mi><mn>1</mn></msub><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>+</mo>
+<mfrac><msub><mi>c</mi><mn>2</mn></msub><msub><mi>n</mi><mn>2</mn></msub></mfrac><mo>)</mo></mrow></math>
+<span class="eqno">(2)</span>
+</div>
+<p><strong class="a">A</strong>　(8/8 + 0/2) ÷ 2 = (100% + 0%) ÷ 2 = <strong>50%</strong>。<br>
+<strong class="b">B</strong>　(6/8 + 1/2) ÷ 2 = (75% + 50%) ÷ 2 = <strong>62.5%</strong>。</p>
+<aside><strong>回到图 1。</strong> 按式 (1)，答对任意一条都贡献 10 个百分点。按式 (2)，一条固定镜头贡献 50% ÷ 8 = 6.25 个百分点，一条移动镜头贡献 50% ÷ 2 = 25 个百分点。B 多认出的一条移动镜头，足以抵消少认出的两条固定镜头。</aside>
+</section>
+<section id="change">
+<h2><span>04</span>换一批视频，排名还会一样吗？</h2>
+<p>假设两个模型在每一类中的召回率保持不变，只改变固定镜头的占比 <i>p</i>。如果两类各有 4 条，谁的总体准确率更高？固定镜头占比达到多少时两者会打平？</p>
+<details>
+<summary>展开跟算，检查你的答案</summary>
+<p>两类各有 4 条时，A 答对 4 + 0 = 4 条，B 答对 3 + 2 = 5 条。B 以 62.5% 对 50% 领先。此时每类的样本占比恰好等于宏平均的权重。</p>
+<p>一般地，固定镜头占比为 <i>p</i>，移动镜头占比为 1 − <i>p</i>。用每类的占比乘以对应的召回率，再把两项相加。</p>
+<p>A 的准确率为 1 × <i>p</i> + 0 × (1 − <i>p</i>) = <i>p</i>。<br>B 的准确率为 0.75<i>p</i> + 0.5(1 − <i>p</i>) = 0.5 + 0.25<i>p</i>。</p>
+<p>令两者相等，得到 0.75<i>p</i> = 0.5，即 <i>p</i> = 2/3。固定镜头占比超过 2/3 时，A 的总体准确率更高。低于 2/3 时，B 更高。</p>
+</details>
+<p><strong>能得出的结论。</strong> 这 10 条视频足以演示权重如何改变排名。移动镜头只有 2 条，多答对 1 条就会让该类召回率上升 50 个百分点。仅凭这组结果，无法确定哪一个模型在新视频上更好。</p>
+<p><strong>读真实论文时。</strong> 先查指标定义和测试集的类别分布，再看每类样本量、各类结果和不确定性。若论文只给一个平均分，通常无法从中还原每类的表现。</p>
+</section>
+<footer id="index">
+<strong>示例来源与索引</strong>
+<p>图 1、表 1 和式号均为本讲义自拟，用于演示读表与跟算。所有数字都可从图 1 的十列预测复核。</p>
+<a href="#eq1">式 (1)　总体准确率</a>　 <a href="#eq2">式 (2)　宏平均召回率</a>　 <a href="#top">回到开头 ↑</a>
+</footer>
+</main>
+</body>
+</html>

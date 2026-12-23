@@ -1,0 +1,3 @@
+interface:
+  display_name: "论文精读"
+  short_description: "用一个例子讲透论文的公式、方法和证据，生成离线中文讲义"
